@@ -1,0 +1,62 @@
+pipeline{
+    agent any
+    stages
+    {
+        
+        stage("Build")
+        {
+            agent
+             {
+                docker
+                {
+                    image 'node:20-alpine'
+                    reuseNode true
+                }
+            }
+            steps
+            {
+                echo "========executing Build========"
+                sh '''
+                    npm install
+                    npm run build
+                    ls -la
+                '''
+            }
+           
+        }
+
+        stage("Test")
+        {
+            agent
+            {
+                docker
+                {
+                    image 'node:20-alpine'
+                    reuseNode true
+                
+                }
+           }
+            steps
+            {
+                echo "========executing Test========"
+                sh '''
+                    npm install
+                    npm test
+                '''
+            }
+           
+        }
+           
+    }
+    post{
+        always{
+            echo "========always========"
+        }
+        success{
+            echo "========pipeline executed successfully ========"
+        }
+        failure{
+            echo "========pipeline execution failed========"
+        }
+    }
+}
